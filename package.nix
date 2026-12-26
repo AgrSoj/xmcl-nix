@@ -30,7 +30,8 @@
   in {
     x86_64-linux = {
       url = "${base}/xmcl-${version}-x64.tar.xz";
-      sha256 = "";
+      sha256 = "sha256-B0uEF9cpTT7XLeYY7SFqAtQGB0qzFlVxylrlDYy0F4M=
+";
     };
     aarch64-linux = {
       url = "${base}/xmcl-${version}-arm64.tar.xz";
