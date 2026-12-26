@@ -5,6 +5,7 @@
   fetchurl,
   makeWrapper,
   makeDesktopItem,
+  autoPatchelfHook,
   electron,
   glfw3-minecraft,
   openal,
@@ -25,15 +26,15 @@
 }: let
   version = "0.77.3";
   sources = let
-    base = "https://github.com/Voxelum/x-minecraft-launcher/releases/download/v${version}";
+    base = "https://github.com{version}";
   in {
     x86_64-linux = {
-      url = "${base}/app-${version}-linux.asar";
-      sha256 = "sha256-VtlCbWFI6dImMCmbO7OdEV6bXtiu1zgFw34p1r44KRU=";
+      url = "${base}/xmcl-${version}-x64.tar.xz";
+      sha256 = "";
     };
     aarch64-linux = {
-      url = "${base}/app-${version}-linux-arm64.asar";
-      sha256 = "sha256:3ae30e2daecbd0e75d4709f78a25241954feb471934d547b1532c869e4c1a618";
+      url = "${base}/xmcl-${version}-arm64.tar.xz";
+      sha256 = "";
     };
   };
   source = sources.${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
@@ -41,38 +42,45 @@
     (lib.getLib stdenv.cc.cc)
     glfw3-minecraft
     openal
-
-    ## openal
     alsa-lib
     libjack2
     libpulseaudio
     pipewire
-
-    ## glfw
     libGL
     libX11
     libXcursor
     libXext
     libXrandr
     libXxf86vm
-
-    udev # oshi
-
-    vulkan-loader # VulkanMod's lwjgl
+    udev
+    vulkan-loader
   ];
 in
   stdenv.mkDerivation rec {
     pname = "xmcl";
     inherit version;
+
     src = fetchurl {
       url = source.url;
       sha256 = source.sha256;
     };
+
     nativeBuildInputs = [
+      autoPatchelfHook
       makeWrapper
       copyDesktopItems
     ];
-    buildInputs = electron.buildInputs;
+
+    buildInputs = electron.buildInputs ++ runtimeLibs;
+
+    autoPatchelfIgnoreMissingDeps = [
+      "libQt5Core.so.5"
+      "libQt5Gui.so.5"
+      "libQt5Widgets.so.5"
+      "libQt6Core.so.6"
+      "libQt6Gui.so.6"
+      "libQt6Widgets.so.6"
+    ];
 
     desktopItems = [
       (makeDesktopItem {
@@ -83,27 +91,28 @@ in
         icon = pname;
       })
     ];
-    dontUnpack = true;
 
     installPhase = ''
       runHook preInstall
 
-      mkdir -p $out/bin $out/share/${pname} $out/share/icons/hicolor
-      cp $src $out/share/${pname}/app.asar
+      mkdir -p $out/bin $out/opt/${pname} $out/share/icons/hicolor
+      cp -r ./* $out/opt/${pname}/
+      rm -f $out/opt/${pname}/chrome-sandbox
 
       cp -r ${./assets}/icons/ $out/share/
 
-      makeWrapper ${lib.getExe electron} $out/bin/${pname} \
-        --add-flags $out/share/${pname}/app.asar \
+      makeWrapper $out/opt/${pname}/xmcl $out/bin/${pname} \
+        --add-flags "--no-sandbox" \
         --add-flags ${lib.escapeShellArg commandLineArgs} \
         --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true}}" \
-        --set LD_LIBRARY_PATH ${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}
+        --prefix LD_LIBRARY_PATH : ${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}
+
       runHook postInstall
     '';
 
     meta = {
       description = "X Minecraft Launcher (XMCL)";
-      homepage = "https://github.com/Voxelum/x-minecraft-launcher";
+      homepage = "https://github.com";
       license = lib.licenses.mit;
       platforms = ["x86_64-linux" "aarch64-linux"];
       maintainers = with lib.maintainers; [
@@ -113,3 +122,4 @@ in
       desktopFileName = "${pname}.desktop";
     };
   }
+
