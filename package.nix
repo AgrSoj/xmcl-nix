@@ -29,7 +29,7 @@
   in {
     x86_64-linux = {
       url = "${base}/app-${version}-linux.asar";
-      sha256 = "";
+      sha256 = "sha256-VtlCbWFI6dImMCmbO7OdEV6bXtiu1zgFw34p1r44KRU=";
     };
     aarch64-linux = {
       url = "${base}/app-${version}-linux-arm64.asar";
