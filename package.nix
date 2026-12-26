@@ -23,13 +23,13 @@
   copyDesktopItems,
   commandLineArgs ? "",
 }: let
-  version = "0.73.1";
+  version = "0.77.3";
   sources = let
     base = "https://github.com/Voxelum/x-minecraft-launcher/releases/download/v${version}";
   in {
     x86_64-linux = {
       url = "${base}/app-${version}-linux.asar";
-      sha256 = "sha256:313dc12ce094d4151b0e33b8fe3dcfc382ceddb601306f9a85329281f8f02f6a";
+      sha256 = "sha256:jfhweiufhjsediuvcndsuijcwehj389r23u7tr98745r987vnuenh88";
     };
     aarch64-linux = {
       url = "${base}/app-${version}-linux-arm64.asar";
