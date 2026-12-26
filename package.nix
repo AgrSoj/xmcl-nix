@@ -26,7 +26,7 @@
 }: let
   version = "0.77.3";
   sources = let
-    base = "https://github.com{version}";
+    base = "https://github.com/voxelum/x-minecraft-launcher/releases/download/v${version}";
   in {
     x86_64-linux = {
       url = "${base}/xmcl-${version}-x64.tar.xz";
