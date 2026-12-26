@@ -21,6 +21,9 @@
   libXxf86vm,
   udev,
   vulkan-loader,
+  nspr,
+  nss,
+  libgbm,
   copyDesktopItems,
   commandLineArgs ? "",
 }: let
