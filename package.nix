@@ -29,12 +29,11 @@
 }: let
   version = "0.77.3";
   sources = let
-    base = "https://github.com/voxelum/x-minecraft-launcher/releases/download/v${version}";
+    base = "https://github.com{version}";
   in {
     x86_64-linux = {
       url = "${base}/xmcl-${version}-x64.tar.xz";
-      sha256 = "sha256-B0uEF9cpTT7XLeYY7SFqAtQGB0qzFlVxylrlDYy0F4M=
-";
+      sha256 = "sha256-B0uEF9cpTT7XLeYY7SFqAtQGB0qzFlVxylrlDYy0F4M=";
     };
     aarch64-linux = {
       url = "${base}/xmcl-${version}-arm64.tar.xz";
@@ -75,7 +74,14 @@ in
       copyDesktopItems
     ];
 
-    buildInputs = electron.buildInputs ++ runtimeLibs;
+    buildInputs =
+      electron.buildInputs
+      ++ runtimeLibs
+      ++ [
+        nspr
+        nss
+        libgbm
+      ];
 
     autoPatchelfIgnoreMissingDeps = [
       "libQt5Core.so.5"
@@ -126,4 +132,5 @@ in
       desktopFileName = "${pname}.desktop";
     };
   }
+
 
